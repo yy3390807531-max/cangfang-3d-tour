@@ -45,3 +45,51 @@ dialog{color:inherit;width:min(94vw,620px);background:#132b25f5;border-radius:22
 #rights{position:fixed;right:var(--pad);bottom:3px;text-decoration:none;font-size:12px;line-height:17px;color:#fff5d9;background:#122e29de;padding:0 8px;border-radius:6px}
 #guide a{color:#f6d391}#rail img{object-fit:cover}.clean #rights{display:none}
 @media(max-width:700px),(max-height:590px){#rights{bottom:0;font-size:10px;right:5px;max-width:96vw;white-space:nowrap}body{--bottom:max(env(safe-area-inset-bottom),19px)}#splash small{font-size:15px}}
+
+/* Keep the visitor and the ground visible during navigation. */
+#world,#stick{touch-action:none;user-select:none;-webkit-user-select:none}
+#stick{background:#122e299c;border:2px solid #fff9}
+#stick i{pointer-events:none;background:#fffc}
+#stick:after{content:attr(data-pace);position:absolute;bottom:5px;font:600 13px system-ui;color:white;text-shadow:0 1px 3px #000;pointer-events:none}
+#stick[data-pace="快跑"]{border-color:#ffd58f}
+#look,#hint{background:#0c231dd9;color:white;border-radius:14px;padding:5px 12px;font-size:14px}
+#hint{width:fit-content;margin:0 auto 8px}
+#look{font-size:16px}
+#copy{pointer-events:none;text-shadow:0 2px 6px #06150f}
+.moving #copy,.moving #hint,.moving #look{opacity:0}
+#copy,#look,#hint,footer{transition:opacity .22s ease}
+.moving footer{opacity:.18}
+.moving footer:hover{opacity:1}
+#loading,#retry{padding:11px 20px;color:#fff9ed;background:#11372fef;font-size:16px;border-radius:24px;border:1px solid #fae7b880}
+#loading{position:fixed;z-index:5;top:27%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#splash{transition:opacity .35s}
+#splash [hidden],#loading[hidden]{display:none!important}
+#splash span{text-align:center}
+@media(max-width:700px){#mapBtn{font-size:15px}#desc{font-size:16px}#rail button{font-size:16px}}
+@media(max-height:590px){#stick:after{font-size:12px;bottom:2px}#copy h1{font-size:21px}#rail button{font-size:14px}#splash{gap:9px}#splash img{width:44px}}
+@media(max-height:700px) and (max-width:700px){#desc,.kicker{display:none}#copy{bottom:calc(244px + var(--bottom))}#copy h1{font-size:23px}}
+
+/* Compact screen layout: keep center, right drag area and thumb controls clear. */
+@media(max-width:700px) and (orientation:portrait){
+ header{top:calc(10px + env(safe-area-inset-top));left:14px;right:14px}
+ .brand div{display:block}.brand b{font-size:18px;letter-spacing:.06em}.brand small{display:block;font-size:10px;letter-spacing:.04em}
+ .brand img{width:34px}.tools button{width:36px;height:36px}
+ .modes{top:51px;left:50%;width:100%;transform:translateX(-50%)}.modes button{font-size:16px;padding:0 3px;flex:1;height:36px}
+ #locator{top:calc(116px + env(safe-area-inset-top));right:14px;gap:4px}
+ #mini{width:85px}
+ #copy,.overview #copy{top:calc(118px + env(safe-area-inset-top));left:14px;bottom:auto;transform:none;max-width:calc(100% - 145px);text-align:left;padding:7px 11px;background:#0b211ed9;border-radius:12px}
+ #copy .kicker{display:none}#copy h1{font-size:22px;line-height:1.35;margin:0}#desc{font-size:15px;letter-spacing:0;line-height:1.5;margin-top:4px}
+ #route{top:calc(243px + env(safe-area-inset-top))}
+ #look{font-size:15px}
+ #stick{bottom:calc(112px + var(--bottom))}
+ #roomtop{max-width:88vw}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #copy h1{font-size:19px}.tools button{width:32px;height:32px}.brand b{font-size:16px}
+ #mini{width:76px}#route{top:202px}#locator{top:111px}#rail button{font-size:14px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #copy,.overview #copy{bottom:auto;top:61px;left:var(--pad);transform:none;background:#0b211ed9;border-radius:12px;padding:5px 10px}
+ #copy h1{margin:0;font-size:18px}
+ .interior.moving #shelf{opacity:.2}
+}

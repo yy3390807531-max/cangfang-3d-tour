@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js'
-import {fetchData} from './world.js'
+import {fetchData} from './world.js?v=gait2'
 const $=s=>document.querySelector(s),V=T.Vector3,loader=new GLTFLoader()
 const names={N:'新展 · 改革开放的开拓者',O:'旧展 · 心在人民',G:'油画 · 人民的耀邦',A:'艺术馆 · 永恒的怀念',C:'文物馆 · 天井与回廊'}
 const model=async path=>loader.parseAsync(await fetchData(path),'')
@@ -14,12 +14,12 @@ export class Tour{
  this.inside.add(new T.HemisphereLight(0xfff1db,0xe1c5a9,1.5))
  for(let x of [-3.6,3.6])for(let z of [-3.2,3.2]){const l=new T.PointLight(0xffecd4,14,12,1.65);l.position.set(x,3.88,z);this.inside.add(l)}
  }
- async init(){
- const [g,items,extra]=await Promise.all([model('visitor.glb'),fetchData('exhibits/items.json',true),fetchData('exhibits/collision.json',true)])
+ async init(actor){
+ const [g,items,extra]=await Promise.all([actor.then(buf=>loader.parseAsync(buf,'')),fetchData('exhibits/items.json',true),fetchData('exhibits/collision.json',true)])
  this.items=Object.fromEntries(items.map(j=>[j.id,j]));this.w.nav.extras=extra
  this.actor=new T.Group();const root=g.scene;this.actor.add(root);root.updateMatrixWorld(true)
  const box=new T.Box3().setFromObject(root,true),s=1.76/(box.max.y-box.min.y)
- root.scale.multiplyScalar(s);root.position.y-=box.min.y*s
+ root.scale.multiplyScalar(s);root.position.y-=box.min.y*s;this.restY=root.position.y;this.phase=this.step=this.sprint=0
  root.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;o.material.roughness=.84;this.bones=o.skeleton.bones.length}})
  this.mixer=new T.AnimationMixer(root);this.actions3={}
  for(let a of g.animations){if(!['walk','run','idle','wave'].includes(a.name))continue
@@ -41,8 +41,8 @@ export class Tour{
  $('#enlarge').onclick=()=>$('#enlarge').classList.toggle('zoom')
  $('#auto').onclick=()=>{this.auto=true;this.actions.automatic();this.notice('自动画质已开启')}
  $('#world').addEventListener('wheel',e=>{if(this.actions.over())return;e.preventDefault();this.arm=T.MathUtils.clamp(this.arm+e.deltaY*.004,1.65,5.5)},{passive:false})
- $('#world').addEventListener('pointerdown',e=>{this.down=[e.clientX,e.clientY]})
- $('#world').addEventListener('pointerup',e=>{if(this.actions.over()||!this.down||Math.hypot(e.clientX-this.down[0],e.clientY-this.down[1])>7)return
+ $('#world').addEventListener('pointerdown',e=>{if(e.isPrimary)this.down=[e.clientX,e.clientY,e.pointerId]})
+ $('#world').addEventListener('pointerup',e=>{if(this.actions.over()||!this.down||e.pointerId!==this.down[2]||Math.hypot(e.clientX-this.down[0],e.clientY-this.down[1])>7)return
  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),this.w.camera)
  let hit=ray.intersectObjects(this.panels,false)[0];if(hit&&hit.distance<19)this.open(hit.object.userData.guideId)})
  window.addEventListener('keydown',e=>{if(!e.repeat&&!$('dialog[open]')&&e.code==='KeyE'&&this.focus&&!this.actions.over())this.open(this.focus)})
@@ -83,7 +83,7 @@ export class Tour{
  this.plaza()
  }
  exit(){
- this.token++;this.room='';this.w.nav.room='';this.w.scene.add(this.actor);dispose(this.exhibit);this.exhibit=null;this.index(null);document.body.classList.remove('interior');$('#catalog').close();this.offset=0;this.speed=0;this.prev=null
+ this.token++;this.room='';this.w.nav.room='';this.w.scene.add(this.actor);dispose(this.exhibit);this.exhibit=null;this.index(null);document.body.classList.remove('interior');$('#catalog').close();this.offset=0;this.speed=0;this.prev=null;this.phase=0;this.step=0;this.sprint=0;this.clip="idle"
  }
  async enter(k){
  this.actions.reset();const version=++this.token;$('#wait').textContent='正在准备展厅…'
@@ -100,20 +100,29 @@ export class Tour{
  const p=this.p,cam=this.w.camera
  this.actor.visible=!over
  if(over)return
- if(!this.prev){this.prev=p.clone();this.face=Math.PI-yaw;this.ground=p.y}
+ if(!this.prev){this.prev=p.clone();this.face=Math.PI-yaw;this.camFloor=this.ground=p.y}
  const dx=p.x-this.prev.x,dz=p.z-this.prev.z,d=Math.hypot(dx,dz);this.prev.copy(p)
  if(d>.8){this.ground=p.y;this.face=Math.PI-yaw}
  const moving=d>.0004&&d<.8
  if(moving){this.distance+=d;const a=Math.atan2(dx,dz)-this.face;this.face+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*17))}
- this.speed+=((moving?d/Math.max(dt,.001):0)-this.speed)*(1-Math.exp(-dt*13))
- const clip=this.speed<.09?'idle':this.speed>2.45?'run':'walk'
- if(clip!==this.clip){this.actions3[this.clip].fadeOut(.17);this.actions3[clip].reset().setEffectiveWeight(1).fadeIn(.17).play();this.clip=clip}
- this.actions3.walk.timeScale=T.MathUtils.clamp(this.speed/1.63,.65,1.47)
- this.actions3.run.timeScale=T.MathUtils.clamp(this.speed/3.65,.79,1.33)
+ // Use actual post-collision travel, shared stride phase and normalized weights.
+ const speed=moving?d/Math.max(dt,.001):0
+ this.speed=speed
+ this.step+=(T.MathUtils.smoothstep(speed,0,.68)-this.step)*(1-Math.exp(-dt*(moving?27:19)))
+ this.sprint+=(T.MathUtils.smoothstep(speed,1.82,2.78)-this.sprint)*(1-Math.exp(-dt*22))
+ this.clip=speed<.05?'idle':this.sprint>.5?'run':'walk'
+ const {idle,walk,run}=this.actions3
+ this.phase=(this.phase+(moving?d:0)/T.MathUtils.lerp(1.28,1.78,this.sprint))%1
+ idle.setEffectiveWeight(1-this.step)
+ walk.setEffectiveWeight(this.step*(1-this.sprint))
+ run.setEffectiveWeight(this.step*this.sprint)
+ for(const a of [walk,run]){a.paused=true;a.time=this.phase*a.getClip().duration}
  this.mixer.update(dt)
- this.ground+=(p.y-this.ground)*(1-Math.exp(-dt*29))
+ this.ground=T.MathUtils.damp(this.ground,p.y,42,dt)
+ this.camFloor=T.MathUtils.damp(this.camFloor,this.ground,12,dt)
  this.actor.position.set(p.x,this.ground,p.z);this.actor.rotation.y=this.face
- const focus=new V(p.x,this.ground+1.36,p.z),dir=new V(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+ this.actor.children[0].position.y=this.restY+.012*this.step*(1-this.sprint)
+  const focus=new V(p.x,this.camFloor+1.36,p.z),dir=new V(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
  const side=innerWidth<innerHeight?.42:.65
  const right=new V(Math.cos(yaw),0,Math.sin(yaw))
  let max=this.arm

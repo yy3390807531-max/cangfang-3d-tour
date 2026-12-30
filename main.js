@@ -1,9 +1,9 @@
-import {Tour} from './tour.js'
+import {Tour} from './tour.js?v=gait2'
 let tour,vc=0,vf=0,autoFrames=0,autoTime=0
 import * as T from 'three'
 import {OrbitControls} from './vendor/controls/OrbitControls.js'
-import {World,fetchData} from './world.js'
-import {key} from './nav.js'
+import {World,fetchData} from './world.js?v=gait2'
+import {key} from './nav.js?v=gait2'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],V=T.Vector3
 const icons={walk:'M14 4a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 1 1 14 4M6 13l1-4 5-2 3 5 4 1M12 7l-2 7 5 3 1 5M10 14l-1 4-4 4',sky:'M2 9l10-6 10 6-10 6zM2 13l10 6 10-6M2 17l10 6 10-6',quality:'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M9 4h4v4H9zM15 10h4v4h-4zM6 16h4v4H6z',screen:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.25',map:'M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15',close:'M6 6l12 12M18 6 6 18'}
 all('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[e.dataset.icon]+'"/></svg>'))
@@ -21,7 +21,8 @@ let timer,idx=0,over=false,yaw=0,pitch=0,yEye=0,locked=false,joy=[0,0],down=new 
 const p=new V(),canvas=$('#world'),touch=matchMedia('(pointer:coarse)').matches,maps=[$('#map'),$('#bigmap')]
 function notice(msg){clearTimeout(timer);$('#message').textContent=msg;$('#message').hidden=false;timer=setTimeout(()=>$('#message').hidden=true,3500)}
 function text(s){$('#place').textContent=s[1];$('#desc').textContent=s[2];$('#zone').textContent=over?'湖南 · 浏阳     /     全域视角':'湖南 · 浏阳    /    0'+(idx+1)+'   '+(idx>=4?'研究复原':'苍坊景区');all('#rail button').forEach((b,i)=>b.classList.toggle('active',!over&&i===idx));$('#hint').textContent=over?'拖动旋转   ·   滚轮缩放   ·   右键平移   ·   双击道路落地':'W A S D  移动     ·     拖动环顾  /  滚轮调距     ·     Shift 加速     ·     M 地图'}
-function reset(){vc=vf=0;down.clear();joy=[0,0];drag=null;$('#stick i').style.transform=''}
+let stickId=null,pace=0
+function reset(){stickId=null;pace=0;document.body.classList.remove("moving");vc=vf=0;down.clear();joy=[0,0];drag=null;$('#stick').dataset.pace='移动';$('#stick i').style.transform=''}
 function mode(b){over=b;orbit.enabled=b;w.camera.fov=b?55:(innerWidth<innerHeight?83:60);w.camera.updateProjectionMatrix();$('#walk').classList.toggle('on',!b);$('#sky').classList.toggle('on',b);document.body.classList.toggle('overview',b);reset();document.exitPointerLock?.();$('#atlas').close();$('#prefs').hidden=true;busy=true;w.error=null;w.renderer.shadowMap.enabled=!b&&!!w.opts.shadow}
 function jump(i,custom=null){
  $('#message').hidden=true;document.body.classList.remove('away')
@@ -40,11 +41,21 @@ function aerial(){
 }
 function quality(i){w.quality(i);w.renderer.shadowMap.enabled=!over&&!tour.room&&i>0;all('[data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===i));$('#prefs').hidden=true;if(w.db&&!tour.room){w.plan(over?orbit.target:p,over,true);busy=true}}
 function move(dt){
- let speed=down.has('ShiftLeft')||down.has('ShiftRight')?3.75:1.71,side=Number(down.has('KeyD')||down.has('ArrowRight'))-Number(down.has('KeyA')||down.has('ArrowLeft'))+joy[0],fw=Number(down.has('KeyW')||down.has('ArrowUp'))-Number(down.has('KeyS')||down.has('ArrowDown'))-joy[1],len=Math.hypot(side,fw)
- if(!down.has('ShiftLeft')&&!down.has('ShiftRight')&&touch&&Math.hypot(...joy)>.97)speed=3.08
- const k=len>.06?speed/Math.max(len,1):0,b=1-Math.exp(-dt*14)
- vc+=(k*side-vc)*b;vf+=(k*fw-vf)*b
- if(Math.hypot(vc,vf)>.03){w.nav.move(p,(Math.sin(yaw)*vf+Math.cos(yaw)*vc)*dt,(-Math.cos(yaw)*vf+Math.sin(yaw)*vc)*dt);if(!tour.room)w.plan(p,false)}
+ const right=Number(down.has('KeyD')||down.has('ArrowRight'))-Number(down.has('KeyA')||down.has('ArrowLeft'))
+ const front=Number(down.has('KeyW')||down.has('ArrowUp'))-Number(down.has('KeyS')||down.has('ArrowDown'))
+ const scale=(down.has('ShiftLeft')||down.has('ShiftRight')?3.34:1.54)/Math.max(1,Math.hypot(right,front))
+ const reach=Math.hypot(...joy),gain=(1.54*T.MathUtils.clamp((reach-.1)/.63,0,1)+1.54*T.MathUtils.smoothstep(reach,.76,1))/Math.max(reach,.1)
+ const tx=right||front?right*scale:joy[0]*gain,tz=right||front?front*scale:-joy[1]*gain
+ const moving=Math.hypot(tx,tz)>.01
+ if(moving!==!!pace){pace=+moving;document.body.classList.toggle('moving',moving)}
+ if(!moving){vc=vf=0;return}
+ // Bound each integration step independently of rendering cadence.
+ for(let t=dt;t>.00001;){
+  const step=Math.min(1/60,t);t-=step
+  vc=T.MathUtils.damp(vc,tx,21,step);vf=T.MathUtils.damp(vf,tz,21,step)
+  w.nav.move(p,(Math.sin(yaw)*vf+Math.cos(yaw)*vc)*step,(-Math.cos(yaw)*vf+Math.sin(yaw)*vc)*step)
+ }
+ if(!tour.room)w.plan(p,false)
 }
 function at(i){return new V(xyz[3*i],xyz[3*i+1],xyz[3*i+2])}
 function nearest(x,z){
@@ -116,22 +127,28 @@ function bind(){
  let i=spots.findIndex(s=>Math.hypot(s[3]-x,s[5]-z)*scale<20);if(i>=0)return jump(i)
  let [id,d]=nearest(x,z);if(d<38)jump(idx,at(id));else $('#atlas').querySelector('.mapFooter span').textContent='附近没有可用路线，请点选金色路网'}
  $('#screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error()}catch{document.body.classList.toggle('clean');notice('此设备使用沉浸模式，轻触画面恢复界面')}}
- window.addEventListener('keydown',e=>{if(e.repeat||$('dialog[open]'))return;if(e.code==='KeyM')mapOpen();if(e.code==='KeyH')document.body.classList.toggle('clean');if(e.code==='Escape')document.body.classList.remove('clean');down.add(e.code)})
+ window.addEventListener('keydown',e=>{if($('dialog[open]'))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.code==='KeyM')mapOpen();if(e.code==='KeyH')document.body.classList.toggle('clean');if(e.code==='Escape')document.body.classList.remove('clean');down.add(e.code)})
  window.addEventListener('keyup',e=>down.delete(e.code));window.addEventListener('blur',reset)
+ document.addEventListener('visibilitychange',()=>{reset();last=performance.now()})
+ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)reset()})
  canvas.onpointerdown=e=>{if(e.pointerType==='touch'&&document.body.classList.contains('clean')){document.body.classList.remove('clean');return}
- if(!over){drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}$('#prefs').hidden=true}
+ if(!over&&!drag){drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}$('#prefs').hidden=true}
  canvas.onpointermove=e=>{if(over)return;if(document.pointerLockElement===canvas)return turn(e.movementX,e.movementY);if(drag&&drag[0]===e.pointerId){turn(e.clientX-drag[1],e.clientY-drag[2]);drag=[e.pointerId,e.clientX,e.clientY]}}
- canvas.onpointerup=canvas.onpointercancel=()=>drag=null
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.[0]===e.pointerId)drag=null}
  canvas.ondblclick=e=>{
  if(document.body.classList.contains('clean'))return document.body.classList.remove('clean')
  if(over&&w.loaded.has('far')){let r=new T.Raycaster();r.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),w.camera);let hit=r.intersectObject(w.loaded.get('far').root,true)[0];if(hit){let [id,d]=nearest(hit.point.x,hit.point.z);if(d<45)return jump(idx,at(id))}return notice('请双击道路附近，或从地图选择地点')}
  if(!touch)canvas.requestPointerLock?.()?.catch(()=>notice('可按住鼠标拖动转向'))
  }
- let stick=$('#stick'),id
- function push(e){let b=stick.getBoundingClientRect(),x=(e.clientX-b.x-b.width/2)/36,z=(e.clientY-b.y-b.height/2)/36,d=Math.max(1,Math.hypot(x,z));joy=[x/d,z/d];$('#stick i').style.transform='translate('+joy[0]*30+'px,'+joy[1]*30+'px)'}
- stick.onpointerdown=e=>{id=e.pointerId;stick.setPointerCapture(id);push(e)}
- stick.onpointermove=e=>{if(id===e.pointerId)push(e)}
- stick.onpointercancel=stick.onpointerup=()=>{joy=[0,0];id=null;$('#stick i').style.transform=''}
+ const stick=$('#stick')
+ function push(e){
+  const b=stick.getBoundingClientRect(),radius=b.width*.36,x=(e.clientX-b.x-b.width/2)/radius,z=(e.clientY-b.y-b.height/2)/radius,d=Math.max(1,Math.hypot(x,z))
+  joy=[x/d,z/d];$('#stick i').style.transform='translate('+joy[0]*radius*.78+'px,'+joy[1]*radius*.78+'px)'
+  stick.dataset.pace=Math.hypot(...joy)>.86?'快跑':Math.hypot(...joy)>.1?'步行':'移动'
+ }
+ stick.onpointerdown=e=>{if(stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(stickId);push(e)}
+ stick.onpointermove=e=>{if(stickId===e.pointerId)push(e)}
+ stick.onpointercancel=stick.onpointerup=stick.onlostpointercapture=e=>{if(stickId!==e.pointerId)return;joy=[0,0];stickId=null;stick.dataset.pace='移动';$('#stick i').style.transform=''}
  addEventListener('resize',()=>{w.camera.fov=over?55:innerWidth<innerHeight?83:60;w.resize();if($('#atlas').open)drawMap(true)})
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;reset();notice('正在恢复图形环境')})
  canvas.addEventListener('webglcontextrestored',()=>{paused=false;quality(0);notice('已恢复，切换为流畅画质')})
@@ -140,23 +157,28 @@ let last=0
 function loop(now){
  requestAnimationFrame(loop)
  if(paused||document.hidden)return
- let dt=Math.min((now-last)/1000,.077);last=now
+ let dt=last?T.MathUtils.clamp((now-last)/1000,0,.15):0;last=now
  if(w.ready&&busy){
  if(!over){let y=w.nav.test(p.x,p.z,p.y,true);if(y!=null)p.y=y;yEye=p.y+1.62}
- busy=false;$('#splash').style.opacity=0;setTimeout(()=>$('#splash').hidden=true,670)
+ busy=false;if(!$('#splash').hidden){$('#splash').style.opacity=0;setTimeout(()=>$('#splash').hidden=true,380)}
  }
  if(over){tour.update(dt,yaw,pitch,true);orbit.update();orbit.target.x=T.MathUtils.clamp(orbit.target.x,-1650,900);orbit.target.z=T.MathUtils.clamp(orbit.target.z,-900,1398)}
  else{
   if(!busy&&!$('dialog[open]'))move(dt)
   tour.update(dt,yaw,pitch,false)
  }
- if(now-lastmap>160){tour.nearby();if(!over){const s=spots[idx];document.body.classList.toggle('away',Math.hypot(p.x-s[3],p.z-s[5])>29)}if(!tour.room)drawMap();lastmap=now;let f=1-(w.queue.length+w.inflight.size)/Math.max(1,w.want.size);$('#progress i').style.width=f>=1?'0':100*f+'%';$('#splash i').style.width=30+70*f+'%';if(w.error)$('#stage').textContent=w.error+'，请刷新重试'}
+ if(now-lastmap>160){tour.nearby();if(!over){const s=spots[idx];document.body.classList.toggle('away',Math.hypot(p.x-s[3],p.z-s[5])>29)}if(!tour.room)drawMap();lastmap=now;let f=1-(w.queue.length+w.inflight.size)/Math.max(1,w.want.size);$('#progress i').style.width=f>=1?'0':100*f+'%';$('#splash i').style.width=30+70*f+'%';$('#loading').hidden=!busy||!$('#splash').hidden
+ if(w.error&&busy){$('#stage').textContent='附近分区加载失败，请重试';$('#retry').hidden=false;$('#loading').textContent='分区加载失败 · 点此重试'}}
  if(tour.room)w.renderer.render(tour.inside,w.camera);else w.render(now*.001,over?orbit.target:p);frame++
  if(tour.auto&&!tour.room&&!busy&&!over&&w.level>0&&dt>0&&frame>18){autoTime+=dt;autoFrames++;if(autoTime>5){if(autoFrames/autoTime<19){quality(w.level-1);notice('已自动调整为更流畅的画质')}autoFrames=autoTime=0}}
 }
+$('#loading').onclick=()=>{if(w.error){w.error=null;w.plan(over?orbit.target:p,over,true);$('#loading').textContent='正在载入附近区域…'}}
 async function init(){
  const q=touch||innerWidth<700?0:1;w=new World(canvas,q,notice)
  orbit=new OrbitControls(w.camera,canvas);orbit.enabled=false;orbit.enableDamping=true;orbit.maxPolarAngle=1.42;orbit.minDistance=50;orbit.maxDistance=2400;orbit.target.set(-130,0,0)
+ $('#stage').textContent='正在准备道路与植被'
+ const actor=fetchData('visitor.glb')
+ actor.catch(()=>{})
  const [r,buf]=await Promise.all([fetchData('paths.json',true),fetchData('paths.bin'),w.init()]);xyz=new Float32Array(buf)
  graph={used:new Set(),lines:[],edges:[],dest:r.dest}
  for(let [kind,ids,width,name,oneway]of r.segments){
@@ -166,7 +188,7 @@ async function init(){
  graph.lines.push(a)
  }
  tour=new Tour(w,p,notice,{reset,over:()=>over,out:()=>jump(idx),bio:()=>{jump(1,new V(-370.6,11,-112.5));yaw=-1.29;pitch=-.1},automatic:()=>quality(q),indoor:()=>{mode(false);busy=false;cancel();yaw=-.115;pitch=-.12;w.renderer.shadowMap.enabled=false}})
- await tour.init();mapImage.src='assets/map.webp';bind();quality(q);jump(0);$('#stage').textContent='正在载入故居与林地';requestAnimationFrame(loop)
+ $('#stage').textContent='正在准备人物与导览';await tour.init(actor);mapImage.src='assets/map.webp';bind();quality(q);jump(0);$('#stage').textContent='正在载入故居与林地';requestAnimationFrame(loop)
  if(location.search==='?qa')window.review={get state(){return {clip:tour.clip,arm:tour.boom,room:tour.room,frame,over,busy,pos:p.toArray(),yaw,pitch,tiles:w.loaded.size,nav:w.nav.tiles.size,draws:w.renderer.info.render.calls,triangles:w.renderer.info.render.triangles,memory:{...w.renderer.info.memory},route:route?.pts.length}}}
 }
-init().catch(e=>{console.error(e);$('#stage').textContent='载入失败，请检查网络和 WebGL 2 支持后刷新。'})
+init().catch(e=>{console.error(e);$('#retry').hidden=false;$('#stage').textContent='载入失败，请检查网络和 WebGL 2 支持后重试。'})

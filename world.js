@@ -1,14 +1,14 @@
 import {draw,resetLight} from './shade.js'
 import * as T from 'three'
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js'
-import {Nav,key,dist} from './nav.js'
+import {Nav,key,dist} from './nav.js?v=gait2'
 const V=T.Vector3,loader=new GLTFLoader(),tex=new T.TextureLoader()
 const sizes=[{pixel:1,detail:30,range:126,tree:25,far:185,shadow:0},{pixel:1.45,detail:51,range:154,tree:56,far:280,shadow:1024},{pixel:2,detail:88,range:235,tree:85,far:400,shadow:2048}]
 export async function fetchData(path,json=false){
  const packed=path.startsWith('nav/') || (path.startsWith('tiles/')&&!['tiles/forest.glb','tiles/green.glb'].includes(path))
- const url='assets/'+path+(packed?'.gzbin':'')
+ const url='assets/'+path+(packed?'.gzbin':path==='visitor.glb'?'?v=gait2':'')
  for(let i=0;i<3;i++)try{
- const c=new AbortController(),timeout=setTimeout(()=>c.abort(),45000)
+ const c=new AbortController(),timeout=setTimeout(()=>c.abort(),i===2?45000:20000)
  try{
  let r=await fetch(url,{signal:c.signal})
  if(!r.ok)throw Error(path+' '+r.status)
@@ -178,7 +178,7 @@ export class World{
   while(this.inflight.size<3&&this.queue.length){
    let j=this.queue.findIndex(([id])=>!this.inflight.has(id));if(j<0)break
    let [id,a]=this.queue.splice(j,1)[0];if(this.loaded.get(id)?.asset===a)continue
-   this.inflight.add(id);this.load(id,a).catch(e=>{console.error(id,e);this.error='资源读取失败 '+a;this.notice(this.error)}).finally(()=>{this.inflight.delete(id);this.pump()})
+   this.inflight.add(id);this.load(id,a).catch(e=>{if(this.want.get(id)!==a)return;console.error(id,e);this.error='资源读取失败 '+a;this.notice(this.error)}).finally(()=>{this.inflight.delete(id);this.pump()})
   }
  }
  get ready(){return this.near?.every(id=>this.loaded.has(id))}

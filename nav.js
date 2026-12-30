@@ -14,7 +14,7 @@ export class Nav{
  room='';extras=null;signs=true;tiles=new Map(); trunks=new Map()
  constructor(trees){for(let i=0;i<trees.length;i+=8){if(trees[i+3]>5)continue;let x=trees[i],z=-trees[i+1],k=Math.floor(x/4)*10000+Math.floor(z/4);if(!this.trunks.has(k))this.trunks.set(k,[]);this.trunks.get(k).push([x,z,trees[i+2],.17+.13*trees[i+5]])}}
  put(k,b){let d=new Uint32Array(b);this.tiles.set(k,[d,new Float32Array(b,(1025+d[1024])*4)])}
- test(x,z,h,spawn=false){
+ test(x,z,h,spawn=false,probe=false){
  if(this.room)return Math.abs(x)>6.78||Math.abs(z)>6.88||against(this.extras.walls[this.room],x,z)?null:0
  if(this.extras&&this.signs&&Math.abs(x+365)<17&&Math.abs(z+114)<14&&against(this.extras.walls.P,x,z))return null
  let tile=this.tiles.get(key(x,z));if(!tile)return null;
@@ -48,6 +48,11 @@ export class Nav{
  }
  let y=road>h-.47?road:soil
  if(flat>y-.045&&flat>h-.56)y=Math.max(y,flat)
+ // Confirm support on both sides of the narrow creek deck joint. Never override a blocker.
+ if(!probe&&!blocked&&Math.abs(x+130.29)<1.7&&Math.abs(z+139.64)<1.7&&y<h-.11&&y>h-.36&&y>water+.015){
+  const a=this.test(x,z-.036,h,false,true),b=this.test(x,z+.036,h,false,true)
+  if(a!=null&&b!=null&&Math.abs(a-b)<.04&&Math.abs(a-h)<.06)y=(a+b)/2
+ }
  if(spawn)return y>water+.015&&Math.abs(y-h)<2.5?y:null
  if(blocked||y<=water+.015||y>h+.37||y<h-.46)return null
  for(let xx=Math.floor((x-.5)/4);xx<=Math.floor((x+.5)/4);xx++)for(let zz=Math.floor((z-.5)/4);zz<=Math.floor((z+.5)/4);zz++){
@@ -82,6 +87,7 @@ export class Nav{
  }
  }
 }
+
 
 
 
