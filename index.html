@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><meta name="description" content="苍坊景区个人三维研究复原，非官方、非现场影像。展厅为独立示意，未实测，不作为导航依据。"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#152921">
+<title>胡耀邦故里 · 苍坊三维研究漫游</title><link rel="icon" href="seal.svg"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
+</head><body>
+<canvas id="world" aria-label="苍坊三维景区，可拖动转向" tabindex="0"></canvas>
+<div class="shade"></div>
+<header>
+<div class="brand"><img src="seal.svg" alt=""><div><b>胡耀邦故里</b><small>个人研究复原 · 非官方</small></div></div>
+<div class="modes glass"><button id="walk" class="on" data-icon="walk">随行漫游</button><button id="sky" data-icon="sky">全景俯瞰</button><button id="hall"><svg viewBox="0 0 24 24"><path d="M2 9h20L12 3zM4 19h16M2 22h20M6 9v10m6-10v10m6-10v10"/></svg>数字展馆</button></div>
+<div class="tools"><button class="glass" id="quality" data-icon="quality" aria-label="调整画质" title="画质"></button><button class="glass" id="screen" data-icon="screen" aria-label="全屏" title="全屏"></button><button class="glass" id="help" data-icon="help" aria-label="操作说明" title="操作说明"></button></div>
+</header>
+<div id="prefs" class="panel glass" hidden><b>画面品质</b><button id="auto">自动<span>按性能调整</span></button><button data-q="2">高画质<span>精细近景</span></button><button data-q="1">中画质<span>均衡</span></button><button data-q="0">低画质<span>优先流畅</span></button></div>
+<section id="copy"><div class="kicker"><i></i><span id="zone"></span></div><h1 id="place">胡耀邦故居</h1><div id="desc"></div></section>
+<div id="locator"><button id="mini" title="展开导览地图" aria-label="导览地图"><canvas width="440" height="440" id="map"></canvas><span>N</span></button><button id="mapBtn" class="glass" data-icon="map">导览地图</button></div>
+<div id="stick"><i></i></div><div id="look">滑动转向</div>
+<footer><div id="hint"></div><nav aria-label="景点传送" id="rail"></nav></footer>
+<button id="route" class="glass" hidden></button><div id="message" role="status" hidden></div>
+<a id="rights" href="credits.html" target="_blank" rel="noopener">非官方研究 · 非实景 · 非导航依据　© OpenStreetMap 贡献者</a><div id="progress"><i></i></div>
+<dialog id="atlas"><div class="dialogTitle"><h2>苍坊导览图</h2><div id="mapzoom"><button id="minus" aria-label="缩小地图">−</button><button id="plus" aria-label="放大地图">＋</button></div><button class="close" data-icon="close" aria-label="关闭"></button></div><div class="mapBody"><canvas id="bigmap"></canvas><aside id="list"></aside></div><div class="mapFooter"><span>© OpenStreetMap 贡献者 · 游戏内路线示意，非实地导航</span><button id="cancelPath">结束导航</button></div></dialog>
+<dialog id="guide"><div class="dialogTitle"><h2>漫游指南</h2><button class="close" data-icon="close" aria-label="关闭"></button></div>
+<p><b>步行漫游</b>　按 WASD 或方向键移动，按住 Shift 加快。滚轮调整跟随距离，拖动画面环顾，双击画面锁定鼠标，Esc 释放。手机用左摇杆移动，右侧滑动转向。</p>
+<p><b>全景俯瞰</b>　拖动旋转，滚轮或双指缩放，右键或双指平移。双击地面可在附近道路落地。按 M 打开导览图，H 隐藏或显示界面。</p>
+<p><b>沿路导航</b>　在地图选择目的地，沿小地图蓝绿色引导线前进。路线按 W15 审慎路网计算，不能连接的区域可直接传送。仅供虚拟游览。</p>
+<p><b>数字展馆</b>　选择独立展厅，点击展签、下方目录或按 E 阅读。可在展馆菜单关闭广场生平导览。靠墙时镜头自动回缩。语音仅使用设备本机中文语音。</p><p class="note">个人研究复原 · 非官方、非现场影像。展厅为未实测示意，不能用于实地导航。公开版未展示原作、私人照片及雕像复制。<br><a href="credits.html" target="_blank" rel="noopener">查看来源与授权</a><br>建筑外观、位置与植被包含推定内容。石桥对应关系、湖东院落及游客中心位置尚待核实。未定位室内片段不接入实地路线。</p></dialog>
+<div id="splash"><img src="seal.svg" alt=""><b>胡耀邦故里</b><small>个人三维研究复原 · 非官方 · 非现场影像<br>展厅为未实测示意，不能用于实地导航</small><span id="stage">正在准备苍坊山水</span><div><i></i></div></div>
+<button id="read" hidden></button><div id="roomtop"><small>数字展厅　/　独立示意 · 未实地定位</small><strong id="hallname"></strong><button class="glass" id="leave">返回室外</button></div><div id="shelf"></div>
+<dialog id="catalog"><div class="dialogTitle"><h2>数字展馆</h2><button class="close" aria-label="关闭" data-icon="close"></button></div>
+<p>展厅未经实测，为独立研究示意，未定位实地入口。作品与陈列位置以馆方资料为准。</p>
+<div id="rooms"></div><button id="life">耀邦广场　·　生平导览  ↗</button>
+<label><input id="layer" type="checkbox" checked> 显示广场生平展板（数字新增）</label><span id="wait" role="status"></span></dialog>
+<dialog id="item"><div class="dialogTitle"><h2></h2><button class="close" aria-label="关闭" data-icon="close"></button></div><small id="period"></small>
+<button id="enlarge" aria-label="点开展签缩放"><img id="poster" alt="展签原图"></button>
+<small id="credit"></small><div id="itemRow"><button id="say">播放讲解</button><span>点击上图放大</span></div><small id="voice"></small><p id="itemCopy"></p><details><summary>来源与图像说明（外部链接）</summary><div id="refs"></div></details></dialog>
+<noscript>请启用 JavaScript 打开三维漫游。</noscript>
+<script type="module" src="main.js"></script></body></html>
