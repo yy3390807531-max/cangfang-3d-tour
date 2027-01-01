@@ -1,34 +1,66 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><meta name="description" content="苍坊景区个人三维研究复原，非官方、非现场影像。展厅为独立示意，未实测，不作为导航依据。"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#152921">
-<title>胡耀邦故里 · 苍坊三维研究漫游</title><link rel="icon" href="seal.svg"><link rel="stylesheet" href="style.css?v=gait2">
-<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
+<html lang="zh-CN" data-app="web19" data-content="web19-shore-r1"><head><meta name="referrer" content="no-referrer"><meta name="description" content="苍坊景区个人三维研究复原，非官方、非现场影像。展厅为独立示意，未实测，不作为导航依据。"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#152921">
+<title>胡耀邦故里 · 苍坊三维研究漫游</title><link rel="icon" href="./assets/seal-DccZfCI1.svg">
+  <script type="module" crossorigin src="./assets/index-BT9QSPSm.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-xMtFfrAQ.css">
 </head><body>
 <canvas id="world" aria-label="苍坊三维景区，可拖动转向" tabindex="0"></canvas>
 <div class="shade"></div>
+<div id="cover">
+ <div class="lmark"><img src="data:image/svg+xml,%3csvg%20viewBox='0%200%2052%2052'%20xmlns='http://www.w3.org/2000/svg'%3e%3crect%20x='1'%20y='1'%20width='50'%20height='50'%20fill='%23ab3929'%20rx='9'/%3e%3cpath%20d='M8%2019q15%202%2018-9%203%2011%2018%209M12%2023h28M17%2023v17m18%200V23M9%2041h34M22%2040V29h8v11M11%2027l-2%208h6m26-8%202%208h-6M19%2016h14'%20stroke='%23fff3db'%20stroke-width='2.3'%20stroke-linejoin='round'%20fill='none'%20stroke-linecap='round'/%3e%3c/svg%3e" alt="">湖南 · 浏阳 <span> / </span> 数字景区</div>
+ <div class="hero"><p><i></i>苍坊村 · 胡耀邦故里</p><h1>山水苍坊</h1><div>沿林间石径，访故居与纪念馆</div>
+ <button id="begin" disabled>正在准备场景</button><button id="resume" hidden>继续游览</button>
+ <div id="splash" aria-live="polite"><span id="stage">正在准备山水</span><b id="pct">0%</b><div><i></i></div><button id="retry" hidden>重试</button></div></div>
+ <p class="fine">个人三维研究复原　·　非官方　·　非商业研究　·　非实地导航</p>
+</div>
 <header>
-<div class="brand"><img src="seal.svg" alt=""><div><b>胡耀邦故里</b><small>个人研究复原 · 非官方</small></div></div>
-<div class="modes glass"><button id="walk" class="on" data-icon="walk">随行漫游</button><button id="sky" data-icon="sky">全景俯瞰</button><button id="hall"><svg viewBox="0 0 24 24"><path d="M2 9h20L12 3zM4 19h16M2 22h20M6 9v10m6-10v10m6-10v10"/></svg>数字展馆</button></div>
-<div class="tools"><button class="glass" id="quality" data-icon="quality" aria-label="调整画质" title="画质"></button><button class="glass" id="screen" data-icon="screen" aria-label="全屏" title="全屏"></button><button class="glass" id="help" data-icon="help" aria-label="操作说明" title="操作说明"></button></div>
+<button id="brand"><img src="data:image/svg+xml,%3csvg%20viewBox='0%200%2052%2052'%20xmlns='http://www.w3.org/2000/svg'%3e%3crect%20x='1'%20y='1'%20width='50'%20height='50'%20fill='%23ab3929'%20rx='9'/%3e%3cpath%20d='M8%2019q15%202%2018-9%203%2011%2018%209M12%2023h28M17%2023v17m18%200V23M9%2041h34M22%2040V29h8v11M11%2027l-2%208h6m26-8%202%208h-6M19%2016h14'%20stroke='%23fff3db'%20stroke-width='2.3'%20stroke-linejoin='round'%20fill='none'%20stroke-linecap='round'/%3e%3c/svg%3e" alt=""><span>胡耀邦故里<small>浏阳 · 苍坊</small></span></button>
+<nav class="modes glass"><button id="walk" class="on">随行</button><button id="eyes">第一人称</button><button id="fly">飞行</button><button id="sky">俯瞰</button></nav>
+<div class="tools"><button class="glass" id="sound" title="环境音" aria-label="环境音"></button><button class="glass" id="night" title="昼夜切换" aria-label="昼夜切换"></button><button class="glass" id="shot" title="保存截图" aria-label="保存截图"></button><button class="glass" id="screen" data-icon="screen" aria-label="全屏" title="全屏"></button><button class="glass" id="quality" aria-label="更多设置" title="更多设置" data-icon="quality"></button></div>
 </header>
-<div id="prefs" class="panel glass" hidden><b>画面品质</b><button id="auto">自动<span>按性能调整</span></button><button data-q="2">高画质<span>精细近景</span></button><button data-q="1">中画质<span>均衡</span></button><button data-q="0">低画质<span>优先流畅</span></button></div>
-<section id="copy"><div class="kicker"><i></i><span id="zone"></span></div><h1 id="place">胡耀邦故居</h1><div id="desc"></div></section>
-<div id="locator"><button id="mini" title="展开导览地图" aria-label="导览地图"><canvas width="440" height="440" id="map"></canvas><span>N</span></button><button id="mapBtn" class="glass" data-icon="map">导览地图</button></div>
-<div id="stick" data-pace="移动"><i></i></div><div id="look">滑动转向</div>
-<footer><div id="hint"></div><nav aria-label="景点传送" id="rail"></nav></footer>
+<div id="prefs" class="glass" hidden>
+<div class="sub">画面品质</div><div class="choices"><button id="auto">自动</button><button data-q="0">低</button><button data-q="1">中</button><button data-q="2">高</button><button data-q="3">极高</button></div>
+<label>界面大小<input type="range" min="90" max="135" value="100" step="5" id="scale"></label>
+<div class="pair"><button id="large">大字</button><button id="contrast">高对比</button><button id="hide">隐藏界面</button></div>
+<div class="pair"><button id="reset">复位脱困</button><button id="help">操作指南</button></div>
+<div class="pair" id="mobiletools"><button data-mirror="sound">环境音</button><button data-mirror="shot">截图</button><button data-mirror="screen">全屏</button></div>
+<p id="stat"></p><small>个人研究复原 · 非官方 · <a href="./credits.html" target="_blank" rel="noopener">资料署名 ↗</a></small></div>
+<dialog id="destinations" class="folio" aria-labelledby="destTitle"><div class="dialogTitle"><h2 id="destTitle">景点传送</h2><button class="close" id="fold" data-icon="close" aria-label="关闭"></button></div>
+<p>选择景点，切换到推荐观赏位置。</p><nav id="rail" aria-label="已建景点"></nav></dialog>
+<footer><nav class="dock glass" aria-label="景区服务"><button id="places" aria-haspopup="dialog">景点传送</button><button id="journey" aria-haspopup="dialog">自动观光</button><button id="hall" aria-haspopup="dialog">数字博物馆</button></nav><div id="hint"></div></footer>
+<section id="pilot" class="glass" aria-label="观光控制" hidden><div class="leg" aria-live="polite"><small id="legState"></small><strong id="legTitle"></strong></div><p id="legText"></p><div class="transport"><button id="prevStop">上一站</button><button id="pauseTour">暂停</button><button id="nextStop">下一站</button><button id="exitTour">退出</button></div></section>
+<div id="veil" role="status"><i></i><span></span></div>
+<button id="copy"><div class="kicker"><i></i><span id="zone"></span></div><h1 id="place">胡耀邦故居</h1><div id="desc"></div><small>阅读地点介绍　↗</small></button>
+<div id="locator"><button id="mini" aria-label="打开地图"><canvas width="440" height="440" id="map"></canvas><span>N</span></button></div>
+<div id="stick" data-pace="移动"><i></i></div><div id="look">滑动环视</div>
+<div id="lift"><button id="asc" aria-label="升高">＋</button><button id="descend" aria-label="降低">−</button></div>
 <button id="route" class="glass" hidden></button><div id="message" role="status" hidden></div>
-<a id="rights" href="credits.html" target="_blank" rel="noopener">非官方研究 · 非实景 · 非导航依据　© OpenStreetMap 贡献者</a><div id="progress"><i></i></div>
-<dialog id="atlas"><div class="dialogTitle"><h2>苍坊导览图</h2><div id="mapzoom"><button id="minus" aria-label="缩小地图">−</button><button id="plus" aria-label="放大地图">＋</button></div><button class="close" data-icon="close" aria-label="关闭"></button></div><div class="mapBody"><canvas id="bigmap"></canvas><aside id="list"></aside></div><div class="mapFooter"><span>© OpenStreetMap 贡献者 · 游戏内路线示意，非实地导航</span><button id="cancelPath">结束导航</button></div></dialog>
+<span id="rights">个人研究复原 · 非实景　 © OpenStreetMap 贡献者</span><div id="progress"><i></i></div>
+<button id="loading" hidden>正在载入附近区域…</button>
+<dialog id="chooseRoute" class="folio" aria-label="自动观光"><div class="dialogTitle"><h2>自动观光</h2><button class="close" data-icon="close" aria-label="关闭"></button></div>
+<div class="tourView" role="group" aria-label="观光视角"><b>观光视角</b><div>
+<label><input type="radio" id="tourFollow" name="tourView" checked><span>随行</span></label>
+<label><input type="radio" id="tourEyes" name="tourView"><span>第一人称</span></label>
+</div></div>
+<p>选路线后从首站出发，每站停留 6 秒。途中可切换视角，移动或推摇杆即可接管。</p>
+<div class="walks" id="planned"></div><details><summary>更多单段路线</summary><div class="walks" id="singles"></div></details>
+<small>路线依据研究模型，仅供虚拟游览。上一站、下一站可直接跳转。</small></dialog>
+<dialog id="facts"><div class="dialogTitle"><h2></h2><button class="close" data-icon="close" aria-label="关闭"></button></div><img id="factimage" alt="三维研究复原"><small>三维研究复原 · 参考视角</small><p id="story"></p></dialog>
+
+
+<dialog id="atlas"><div class="dialogTitle"><h2>苍坊导览图</h2><div id="mapzoom"><button id="minus" aria-label="缩小地图">−</button><button id="plus" aria-label="放大地图">＋</button></div><button class="close" data-icon="close" aria-label="关闭"></button></div><div class="mapBody"><canvas id="bigmap"></canvas><aside id="list"></aside></div><div class="mapFooter"><span>橙色 5 处支路未纳入引导 · 非实地导航 · © OpenStreetMap 贡献者</span><button id="cancelPath">结束导航</button></div></dialog>
 <dialog id="guide"><div class="dialogTitle"><h2>漫游指南</h2><button class="close" data-icon="close" aria-label="关闭"></button></div>
-<p><b>步行漫游</b>　按 WASD 或方向键移动，按住 Shift 加快。滚轮调整跟随距离，拖动画面环顾，双击画面锁定鼠标，Esc 释放。手机轻推左摇杆步行，推到外圈快跑，在右侧滑动转向。</p>
+<p><b>步行漫游</b>　按 F 切换人称，按 R 复位。飞行时 Q 下降、E 上升，手机用右侧加减。自动观光时可用顶部按钮或 F 键切换随行与第一人称，切换视角不会中断路线。可暂停、跳站或退出，使用移动键或摇杆即可接管。按 WASD 或方向键移动，按住 Shift 加快。滚轮调整跟随距离，拖动画面环顾，双击画面锁定鼠标，Esc 释放。手机在画面双指缩放，轻推左摇杆步行，推到外圈快跑，在右侧滑动转向。</p>
 <p><b>全景俯瞰</b>　拖动旋转，滚轮或双指缩放，右键或双指平移。双击地面可在附近道路落地。按 M 打开导览图，H 隐藏或显示界面。</p>
 <p><b>沿路导航</b>　在地图选择目的地，沿小地图蓝绿色引导线前进。路线按 W15 审慎路网计算，不能连接的区域可直接传送。仅供虚拟游览。</p>
-<p><b>数字展馆</b>　选择独立展厅，点击展签、下方目录或按 E 阅读。可在展馆菜单关闭广场生平导览。靠墙时镜头自动回缩。语音仅使用设备本机中文语音。</p><p class="note">个人研究复原 · 非官方、非现场影像。展厅为未实测示意，不能用于实地导航。公开版未展示原作、私人照片及雕像复制。<br><a href="credits.html" target="_blank" rel="noopener">查看来源与授权</a><br>建筑外观、位置与植被包含推定内容。石桥对应关系、湖东院落及游客中心位置尚待核实。未定位室内片段不接入实地路线。</p></dialog>
-<button id="loading" hidden role="status">正在载入附近区域…</button><div id="splash"><img src="seal.svg" alt=""><b>胡耀邦故里</b><small>个人三维研究复原 · 非官方 · 非现场影像<br>展厅为未实测示意，不能用于实地导航</small><span id="stage">正在准备苍坊山水</span><div><i></i></div><button id="retry" hidden>重新加载</button></div>
+<p><b>数字博物馆</b>　选择独立展厅，点击展签、下方目录或按 E 阅读。可在展馆菜单关闭广场生平导览。靠墙时镜头自动回缩。语音仅使用设备本机中文语音。</p><p class="note">个人研究复原 · 非官方、非现场影像。展厅为未实测示意，不能用于实地导航。<a href="./credits.html" target="_blank" rel="noopener">研究说明与素材署名 ↗</a> 建筑外观、位置与植被包含推定内容。石桥对应关系、湖东院落及游客中心位置尚待核实。未定位室内片段不接入实地路线。</p></dialog>
 <button id="read" hidden></button><div id="roomtop"><small>数字展厅　/　独立示意 · 未实地定位</small><strong id="hallname"></strong><button class="glass" id="leave">返回室外</button></div><div id="shelf"></div>
-<dialog id="catalog"><div class="dialogTitle"><h2>数字展馆</h2><button class="close" aria-label="关闭" data-icon="close"></button></div>
-<p>展厅未经实测，为独立研究示意，未定位实地入口。作品与陈列位置以馆方资料为准。</p>
+<dialog id="catalog" class="folio" aria-label="数字博物馆"><div class="dialogTitle"><h2>数字博物馆</h2><button id="archives">进入三维展厅 ↓</button><button class="close" aria-label="关闭" data-icon="close"></button></div>
+<nav id="categories" aria-label="展品分类"></nav><p id="categoryNote"></p><div id="objects"></div>
+
+<section id="roomsBlock"><h3>三维展厅</h3><p>五个独立研究展厅，布局与展位未经实测。选择展厅后可自由步行、点读展签。</p>
 <div id="rooms"></div><button id="life">耀邦广场　·　生平导览  ↗</button>
-<label><input id="layer" type="checkbox" checked> 显示广场生平展板（数字新增）</label><span id="wait" role="status"></span></dialog>
+<label><input id="layer" type="checkbox" checked> 显示广场生平展板（数字新增）</label><span id="wait" role="status"></span></section></dialog>
 <dialog id="item"><div class="dialogTitle"><h2></h2><button class="close" aria-label="关闭" data-icon="close"></button></div><small id="period"></small>
 <button id="enlarge" aria-label="点开展签缩放"><img id="poster" alt="展签原图"></button>
 <small id="credit"></small><div id="itemRow"><button id="say">播放讲解</button><span>点击上图放大</span></div><small id="voice"></small><p id="itemCopy"></p><details><summary>来源与图像说明（外部链接）</summary><div id="refs"></div></details></dialog>
@@ -36,6 +68,5 @@
 <script>
 const retry=document.querySelector('#retry')
 retry.onclick=()=>location.reload()
-setTimeout(()=>{if(!document.querySelector('#splash').hidden){retry.hidden=false;document.querySelector('#stage').textContent='加载较慢，可继续等待或重试'}},18000)
-</script>
-<script type="module"  src="main.js?v=gait2"></script></body></html>
+setTimeout(()=>{if(document.querySelector('#begin').disabled){retry.hidden=false;document.querySelector('#stage').textContent='加载较慢，可继续等待或重试'}},18000)
+</script></body></html>
